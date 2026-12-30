@@ -1531,6 +1531,7 @@ const games = [
   },
   {
     id: 'light-color-lab',
+    type: 'sim',
     name: '光與顏色 線上探究實驗室',
     unit: '八上・光與顏色',
     category: '8up',
@@ -1542,6 +1543,7 @@ const games = [
   },
   {
     id: 'optics-bench',
+    type: 'sim',
     name: '光學桌',
     unit: '八上・反射、折射與透鏡',
     category: '8up',
@@ -1776,7 +1778,7 @@ function renderGrid(){
         ${meterHTML(g.difficulty)}
         <span class="difficulty-label">${difficultyLabel(g.difficulty)}</span>
       </div>
-      ${g.link ? `<a class="play-link" href="${g.link}">進入遊戲 →</a>` : '<span class="play-link is-soon">即將開放</span>'}
+      ${g.link ? `<a class="play-link" href="${g.link}">${g.type === 'sim' ? '進入模擬' : '進入遊戲'} →</a>` : '<span class="play-link is-soon">即將開放</span>'}
     `;
 
     card.style.transitionDelay = ((i % 3) * 70) + 'ms';
