@@ -1404,7 +1404,7 @@ const games = [
     desc: '化身微觀偵探，找出隱藏在原子核裡的質子與中子真相！',
     link: 'https://applemotocycle-collab.github.io/atomdetective/',
     icon: './assets/icon-atom-detective.webp',
-    difficulty: 3
+    difficulty: 2
   },
   {
     id: 'element-speed',
@@ -1424,7 +1424,7 @@ const games = [
     desc: '化身鑑識官，分類純物質、混合物、化合物與元素，破解每一樁案件！',
     link: 'https://applemotocycle-collab.github.io/substance/',
     icon: './assets/icon-substance.webp',
-    difficulty: 3
+    difficulty: 2
   },
   {
     id: 'vector-racer',
@@ -1434,7 +1434,7 @@ const games = [
     desc: '駕駛賽車、畫出圖形，看懂位置與速度隨時間的變化！',
     link: 'https://applemotocycle-collab.github.io/vectorracer/',
     icon: './assets/icon-vector-racer.webp',
-    difficulty: 3
+    difficulty: 4
   },
   {
     id: 'density-bartender',
@@ -1454,7 +1454,7 @@ const games = [
     desc: '揚帆出海，運用浮力原理闖過每一座島嶼與海域！',
     link: 'https://applemotocycle-collab.github.io/buoyancy/',
     icon: './assets/icon-buoyancy.webp',
-    difficulty: 3
+    difficulty: 4
   },
   {
     id: 'friction-force',
@@ -1474,7 +1474,7 @@ const games = [
     desc: '走訪六個研究站，用數據表和 F–f 圖破解摩擦力的線索！',
     link: 'https://applemotocycle-collab.github.io/science/friction-city/',
     icon: './assets/icon-friction-city.webp',
-    difficulty: 3,
+    difficulty: 4,
     newUntil: '2027-01-29'
   },
   {
@@ -1538,7 +1538,6 @@ const games = [
     desc: '動手模擬三稜鏡色散、色光混合與物體顏色，邊做邊記錄！',
     link: 'https://applemotocycle-collab.github.io/lightcolor/',
     icon: './assets/icon-light-color-lab.webp',
-    difficulty: 2,
     newUntil: '2027-01-29'
   },
   {
@@ -1550,7 +1549,6 @@ const games = [
     desc: '自由擺放光源、面鏡與透鏡，觀察光怎麼走、像怎麼形成！',
     link: 'https://applemotocycle-collab.github.io/lens/',
     icon: './assets/icon-optics-bench.webp',
-    difficulty: 2,
     newUntil: '2027-01-29'
   },
   {
@@ -1561,7 +1559,7 @@ const games = [
     desc: '調配藥水，算出濃度、稀釋與溶解度的祕密！',
     link: 'https://applemotocycle-collab.github.io/-solution-alchemist/',
     icon: './assets/icon-potion.webp',
-    difficulty: 3
+    difficulty: 4
   },
   {
     id: 'ohm-city',
@@ -1612,7 +1610,7 @@ const games = [
     desc: '用跨年一日遊的行車紀錄，把行程畫成 x-t 圖與 v-t 圖！',
     link: 'https://applemotocycle-collab.github.io/motiongame/',
     icon: './assets/icon-taipei-motion.webp',
-    difficulty: 3,
+    difficulty: 4,
     newUntil: '2027-01-29'
   },
   {
@@ -1774,9 +1772,9 @@ function renderGrid(){
       <h3>${g.name}</h3>
       <p class="desc">${g.desc}</p>
       <div class="meter-row">
-        <span class="meter-label">難度</span>
+        ${g.type === 'sim' ? '' : `<span class="meter-label">難度</span>
         ${meterHTML(g.difficulty)}
-        <span class="difficulty-label">${difficultyLabel(g.difficulty)}</span>
+        <span class="difficulty-label">${difficultyLabel(g.difficulty)}</span>`}
       </div>
       ${g.link ? `<a class="play-link" href="${g.link}">${g.type === 'sim' ? '進入模擬' : '進入遊戲'} →</a>` : '<span class="play-link is-soon">即將開放</span>'}
     `;
