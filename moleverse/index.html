@@ -336,25 +336,9 @@ table.rec td:first-child,table.rec th:first-child{text-align:left}
 .bars .bar{height:12px;border-radius:4px;background:rgba(27,36,51,.06);overflow:hidden}
 .bars .bar i{display:block;height:100%;background:var(--orange)}
 
-/* ---------- 教師模式 ---------- */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(30,42,62,.42);display:grid;place-items:start center;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
-.modal .panel{width:min(1000px,100%);display:grid;gap:12px;margin-block:10px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
 .tabs button{background:transparent;border:0;border-radius:6px;padding:.4em .8em;color:var(--dim);min-height:38px}
 .tabs button[aria-selected="true"]{background:rgba(255,209,102,.15);color:var(--gold)}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.formgrid label{display:grid;gap:4px;font-size:.88em;color:var(--dim)}
-.formgrid select,.formgrid input{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:.45em .6em;color:var(--fg);min-height:40px}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--bg2);border-radius:8px;border:1px solid var(--line2)}
-.switch{width:46px;height:26px;border-radius:99px;background:#C5CFDD;border:0;position:relative;flex:none}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
-.switch[aria-checked="true"]{background:var(--green)}
-.switch[aria-checked="true"]::after{left:23px;background:#fff}
-textarea.export{width:100%;min-height:200px;background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:8px;font-family:var(--f-mono);font-size:.8em;padding:8px}
-.testlist{display:grid;gap:3px;font-size:.88em;max-height:50vh;overflow:auto}
-.testlist .p{color:var(--green)} .testlist .x{color:var(--red)}
-.ansview{display:grid;gap:10px}
-.ansview .item{background:var(--bg2);border-radius:8px;padding:10px;border:1px solid var(--line2);display:grid;gap:4px}
 
 .cvtag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid var(--line2);border-radius:99px;padding:.15em .9em;font-weight:700;font-size:.9em;white-space:nowrap;pointer-events:none}
 .cvbox canvas[data-3d]{position:absolute;left:0;top:0}
@@ -864,7 +848,7 @@ button.gearget:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   <section class="screen" id="scr-result" hidden></section>
   <section class="screen" id="scr-ending" hidden></section>
 </div>
-<div id="modal-root"></div>
+
 
 <script>
 /* MOLEVERSE 中央計算引擎 MV
@@ -873,7 +857,7 @@ button.gearget:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 (function (root) {
   'use strict';
 
-  var NA = 6e23;                   // 亞佛加厥數：國中課本與會考用 6 × 10²³；教師可切換成 6.022 × 10²³
+  var NA = 6e23;                   // 亞佛加厥數：國中課本與會考用 6 × 10²³
   function natxt() { return NA === 6e23 ? '6 × 10²³' : String(Number((NA / 1e23).toPrecision(6))) + ' × 10²³'; }
   function namant() { return NA / 1e23; }
   function setNA(v) { NA = v; }
@@ -1274,182 +1258,6 @@ button.gearget:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   Object.defineProperty(MV, 'NA_TEXT', { get: natxt });
   root.MV = MV;
   if (typeof module !== 'undefined') module.exports = MV;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-</script>
-<script>
-/* MOLEVERSE 計算引擎自動測試：node 與遊戲內教師模式共用同一份 */
-(function (root) {
-  'use strict';
-  function runTests(MV) {
-    var out = [], NA0 = MV.NA;
-    MV.setNA(6.022e23);
-    function t(name, fn) {
-      try { var r = fn(); out.push({ name: name, pass: r === true, detail: r === true ? '' : String(r) }); }
-      catch (e) { out.push({ name: name, pass: false, detail: '例外：' + e.message }); }
-    }
-    function eq(a, b, rel) { rel = rel || 1e-12; return Math.abs(a - b) <= Math.abs(b) * rel || a === b ? true : ('得到 ' + a + '，預期 ' + b); }
-    function all() { for (var i = 0; i < arguments.length; i++) if (arguments[i] !== true) return arguments[i]; return true; }
-    var conv = MV.convert;
-
-    // 物質資料表
-    t('分子量資料表：C12 O16 O₂32 H₂2 H₂O18 CO₂44 NaCl58.5', function () {
-      var exp = { C: 12, O: 16, O2: 32, H2: 2, H2O: 18, CO2: 44, NaCl: 58.5 };
-      for (var k in exp) { var r = eq(MV.molarMass(k), exp[k]); if (r !== true) return k + '：' + r; }
-      return true;
-    });
-    t('O 與 O₂ 是不同粒子、H₂ 與 H₂O 不同', function () {
-      return all(MV.molarMass('O') !== MV.molarMass('O2') || 'O=O2', MV.sub('H2').formula !== MV.sub('H2O').formula || 'H2=H2O');
-    });
-
-    // 指定案例
-    t('案例 A：1 mol H₂O → 6.022×10²³ 個水分子、18 g', function () {
-      return all(eq(conv('n', 'N', 1, 'H2O').result, 6.022e23), eq(conv('n', 'm', 1, 'H2O').result, 18));
-    });
-    t('案例 B：2 mol CO₂ → 1.2044×10²⁴ 個分子、88 g', function () {
-      return all(eq(conv('n', 'N', 2, 'CO2').result, 1.2044e24), eq(conv('n', 'm', 2, 'CO2').result, 88));
-    });
-    t('案例 C：36 g H₂O → 2 mol、1.2044×10²⁴ 個水分子', function () {
-      return all(eq(conv('m', 'n', 36, 'H2O').result, 2), eq(conv('m', 'N', 36, 'H2O').result, 1.2044e24));
-    });
-    t('案例 D：1.2044×10²⁴ 個 CO₂ → 2 mol、88 g', function () {
-      var N = MV.parseNumber('1.2044 × 10²⁴').value;
-      return all(eq(conv('N', 'n', N, 'CO2').result, 2, 1e-12), eq(conv('N', 'm', N, 'CO2').result, 88, 1e-12));
-    });
-    t('案例 E：1 mol H₂O 與 1 mol CO₂ 分子數相同、質量 18 g / 44 g', function () {
-      return all(eq(conv('n', 'N', 1, 'H2O').result, conv('n', 'N', 1, 'CO2').result),
-        eq(conv('n', 'm', 1, 'H2O').result, 18), eq(conv('n', 'm', 1, 'CO2').result, 44));
-    });
-    t('案例 F：1 mol NaCl → 58.5 g，計數對象是 NaCl 單位', function () {
-      return all(eq(conv('n', 'm', 1, 'NaCl').result, 58.5), MV.sub('NaCl').entity === 'NaCl 單位' || '計數對象錯誤：' + MV.sub('NaCl').entity);
-    });
-
-    // 小數、大數、方向
-    t('小數 mol：0.25 mol O₂ = 8 g = 1.5055×10²³ 個', function () {
-      return all(eq(conv('n', 'm', 0.25, 'O2').result, 8), eq(conv('n', 'N', 0.25, 'O2').result, 1.5055e23));
-    });
-    t('0.1 mol 與 2 mol：粒子數比例 = 20 倍', function () { return eq(conv('n', 'N', 2, 'C').result / conv('n', 'N', 0.1, 'C').result, 20, 1e-12); });
-    t('六個換算方向來回一致（所有物質）', function () {
-      var dirs = [['N', 'n'], ['n', 'N'], ['n', 'm'], ['m', 'n'], ['N', 'm'], ['m', 'N']];
-      for (var i = 0; i < MV.SUBSTANCES.length; i++) {
-        var id = MV.SUBSTANCES[i].id;
-        for (var j = 0; j < dirs.length; j++) {
-          var a = conv(dirs[j][0], dirs[j][1], 3.7, id).result, b = conv(dirs[j][1], dirs[j][0], a, id).result;
-          var r = eq(b, 3.7, 1e-12); if (r !== true) return id + ' ' + dirs[j].join('→') + ' ' + r;
-        }
-      }
-      return true;
-    });
-    t('N ↔ m 一定經過莫耳數（兩步）', function () {
-      var a = conv('N', 'm', 6.022e23, 'H2O'), b = conv('m', 'N', 18, 'H2O');
-      return all(a.steps.length === 2 || 'N→m 步數 ' + a.steps.length, a.steps[0].to === 'n' || '未經 n', b.steps[0].to === 'n' || '未經 n');
-    });
-    t('中間計算不提前四捨五入：1/3 mol CO₂ 再換回', function () {
-      var m = conv('n', 'm', 1 / 3, 'CO2').result; return eq(conv('m', 'n', m, 'CO2').result, 1 / 3, 1e-14);
-    });
-
-    // 解析與非法輸入
-    t('科學記號解析：e、×10^、上標、**、全形', function () {
-      var cases = { '1.2044e24': 1.2044e24, '1.2044×10^24': 1.2044e24, '6.022 × 10²³': 6.022e23, '6.022*10**23': 6.022e23, '３.０１１e23': 3.011e23, '10^23': 1e23, '0.5': 0.5, '1,000': 1000, '5e-3': 0.005 };
-      for (var k in cases) { var p = MV.parseNumber(k); if (!p.ok) return k + ' 解析失敗'; var r = eq(p.value, cases[k]); if (r !== true) return k + ' ' + r; }
-      return true;
-    });
-    t('空值、亂碼、缺 ^ 的指數會被拒絕', function () {
-      var bad = ['', '   ', 'abc', '6.022x1023', '1..2', '--3', null];
-      for (var i = 0; i < bad.length; i++) if (MV.parseNumber(bad[i]).ok) return '未拒絕：' + bad[i];
-      return true;
-    });
-    t('負值被拒絕；零可計算；超大數被拒絕', function () {
-      return all(MV.validateAmountInput('-2').ok === false || '負值通過', conv('n', 'm', 0, 'H2O').result === 0 || '零計算錯',
-        MV.parseNumber('1e400').ok === false || '1e400 通過', conv('n', 'N', -1, 'H2O').ok === false || '負值換算通過',
-        conv('n', 'N', NaN, 'H2O').ok === false || 'NaN 通過', conv('n', 'm', 1, 'XYZ').ok === false || '未知物質通過');
-    });
-
-    // 顯示與精度
-    t('顯示只在格式化時四捨五入：1.2044e24 顯示 1.204 × 10²⁴，內部仍為 1.2044e24', function () {
-      var v = conv('n', 'N', 2, 'CO2').result;
-      return all(MV.fmtSci(v, 4) === '1.204 × 10²⁴' || MV.fmtSci(v, 4), eq(v, 1.2044e24));
-    });
-    t('題目已知值與畫面顯示一致（200 題隨機抽測）', function () {
-      var types = Object.keys(MV.TYPES);
-      for (var s = 1; s <= 200; s++) {
-        var q = MV.makeQuestion({ type: types[s % 6], seed: s, ids: ['H2O', 'CO2', 'O2', 'H2', 'NaCl', 'C', 'O'] });
-        var back = MV.parseNumber(q.givenText).value;
-        if (back !== q.given) return 'seed ' + s + ' 顯示 ' + q.givenText + ' 但內部 ' + q.given;
-        if (!isFinite(q.correct)) return 'seed ' + s + ' 正解不是有限值';
-      }
-      return true;
-    });
-
-    // 判分
-    t('判分：3 位有效數字內正確、超出即錯', function () {
-      return all(MV.checkAnswer(1.20e24, 1.2044e24, 3) || '1.20e24 應正確', MV.checkAnswer(1.2044e24, 1.2044e24, 3) || '原值應正確',
-        !MV.checkAnswer(1.21e24, 1.2044e24, 3) || '1.21e24 不應正確', !MV.checkAnswer(1.2e23, 1.2044e24, 3) || '指數錯不應正確',
-        MV.checkAnswer(88, 88, 3) || '88', !MV.checkAnswer(88.1, 88, 3) || '88.1 不應正確', MV.checkAnswer(1.51e23, 1.5055e23, 3) || '1.51e23 應正確');
-    });
-
-    // 錯誤診斷
-    function dg(type, id, given, user, unit) {
-      var t2 = MV.TYPES[type]; var q = { from: t2[0], to: t2[1], given: given, id: id, sig: 3 };
-      return MV.diagnose(q, user, { unit: unit || MV.QTY[t2[1]].unit });
-    }
-    t('診斷：n→N 用除法 → 乘除方向錯誤', function () { var d = dg('n2N', 'H2O', 2, 2 / 6.022e23); return d.type === 'direction' || d.type; });
-    t('診斷：n→N 漏掉 10²³ → 科學記號錯誤', function () { var d = dg('n2N', 'H2O', 2, 12.044); return d.type === 'sci' || d.type; });
-    t('診斷：把 1 mol 當 1 個 → 概念混淆', function () { var d = dg('n2N', 'O2', 3, 3); return d.type === 'concept' || d.type; });
-    t('診斷：指數打錯（10²⁴ 寫成 10²³）→ 科學記號錯誤', function () { var d = dg('n2N', 'CO2', 2, 1.2044e23); return d.type === 'sci' || d.type; });
-    t('診斷：m→n 用乘法 → 乘除方向錯誤', function () { var d = dg('m2n', 'H2O', 36, 648); return d.type === 'direction' || d.type; });
-    t('診斷：O₂ 用原子量 16 → 概念混淆（原子／分子）', function () { var d = dg('n2m', 'O2', 2, 32); return d.type === 'concept' || d.type; });
-    t('診斷：質量換算誤用亞佛加厥數 → 公式選擇錯誤', function () { var d = dg('n2m', 'CO2', 2, 1.2044e24); return d.type === 'formula' || d.type; });
-    t('診斷：單位選錯 → 單位錯誤', function () { var d = dg('n2m', 'CO2', 2, 88, 'mol'); return d.type === 'unit' || d.type; });
-    t('診斷：N→m 停在莫耳數 → 指出第 2 步', function () { var d = dg('N2m', 'CO2', 1.2044e24, 2); return (d.step === 1) || ('step=' + d.step + ' ' + d.type); });
-    t('診斷：N→m 第 1 步方向錯 → 指出第 1 步', function () { var d = dg('N2m', 'H2O', 6.022e23, 6.022e23 * 6.022e23 * 18); return (d.step === 0 && d.type === 'direction') || ('step=' + d.step + ' ' + d.type); });
-    t('診斷：小誤差 → 算術或進位錯誤', function () { var d = dg('n2m', 'NaCl', 2, 116.5); return d.type === 'arith' || d.type; });
-
-    // 獎勵不重複
-    t('重複作答不會重複發放經驗值', function () {
-      var p = {}; var a = MV.awardOnce(p, 'L1-T3', 20), b = MV.awardOnce(p, 'L1-T3', 20);
-      return all(a === 20 || 'first ' + a, b === 0 || 'second ' + b, p.xp === 20 || 'xp ' + p.xp);
-    });
-    t('類題數值較簡單且題型相同（每種物質都在合理的情境範圍內）', function () {
-      var q = MV.makeQuestion({ type: 'm2N', id: 'CO2', seed: 5 }), s = MV.similar(q, 5);
-      var n = MV.convert(s.from, 'n', s.given, s.id).result;
-      return all(s.type === q.type || '題型不同', MV.sub(s.id).easy.some(function (v) { return MV.near(n, v, 1e-12); }) || '類題莫耳數 ' + n);
-    });
-    // 觀測艙比例尺
-    t('觀測艙比例尺：0.5 mol = 10 團，每團固定 3.011×10²² 個', function () {
-      var c = MV.clusterScale(0.5); return all(c.units === 10 || 'units ' + c.units, eq(c.perCluster, 3.011e22));
-    });
-    t('觀測艙比例尺：0.33 mol 不會改變每團代表數（6.6 團）', function () {
-      var c = MV.clusterScale(0.33);
-      return all(eq(c.perCluster, 3.011e22), c.full === 6 || 'full ' + c.full, eq(c.frac, 0.6, 1e-9), eq(c.units * c.perCluster, MV.molesToParticles(0.33), 1e-12));
-    });
-    t('觀測艙比例尺：0.02 mol 仍有 0.4 團，不會顯示成沒有粒子', function () {
-      var c = MV.clusterScale(0.02); return all(c.full === 0 || 'full ' + c.full, eq(c.frac, 0.4, 1e-9));
-    });
-    t('觀測艙比例尺：超過 5 mol 明確切換為 1 團 = 1 mol；超過上限會被拒絕', function () {
-      var a = MV.clusterScale(5), b = MV.clusterScale(5.5), bad = false;
-      try { MV.clusterScale(101); } catch (e) { bad = true; }
-      return all(a.tier === 1 || 'tier ' + a.tier, b.tier === 2 || 'tier ' + b.tier, eq(b.perCluster, 6.022e23), b.units === 5.5 || 'units ' + b.units, bad || '101 mol 未被拒絕');
-    });
-    t('觀測艙比例尺：0.05 mol 的任意倍數，團數 × 每團 = 總粒子數', function () {
-      for (var i = 1; i <= 100; i++) { var n = i * 0.05, c = MV.clusterScale(n); var r = eq(c.units * c.perCluster, MV.molesToParticles(n), 1e-12); if (r !== true) return n + ' ' + r; if (c.frac !== 0) return n + ' frac ' + c.frac; }
-      return true;
-    });
-    MV.setNA(6e23);
-    t('課本值 6 × 10²³：0.5 mol = 3 × 10²³ 個，顯示「3 × 10²³」', function () {
-      var v = conv('n', 'N', 0.5, 'H2O').result; return all(eq(v, 3e23), MV.fmtSci(v, 4) === '3 × 10²³' || MV.fmtSci(v, 4), MV.NA_TEXT === '6 × 10²³' || MV.NA_TEXT);
-    });
-    t('課本值 6 × 10²³：漏掉 10²³（寫 3）→ 科學記號錯誤', function () { var d = dg('n2N', 'H2O', 0.5, 3); return d.type === 'sci' || d.type; });
-    t('課本值 6 × 10²³：200 題隨機題目已知值與顯示一致', function () {
-      var types = Object.keys(MV.TYPES);
-      for (var s = 1; s <= 200; s++) { var q = MV.makeQuestion({ type: types[s % 6], seed: s, ids: ['H2O', 'CO2', 'O2', 'H2', 'NaCl', 'C'] }); if (MV.parseNumber(q.givenText).value !== q.given) return 'seed ' + s; }
-      return true;
-    });
-    MV.setNA(NA0);
-    return out;
-  }
-  root.MV_RUN_TESTS = runTests;
-  if (typeof module !== 'undefined') module.exports = runTests;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2439,7 +2247,6 @@ function renderHome() {
         <button class="btn sm ghost" data-go="profile">工程師檔案 Lv.${rl.level}</button>
         <button class="btn sm ghost" data-sound aria-pressed="${!!S.settings.sound}">${S.settings.sound ? '音效：開' : '音效：關'}</button>
         <button class="btn sm ghost" data-reduce aria-pressed="${S.settings.reduce}">${S.settings.reduce ? '動態效果：減少' : '動態效果：完整'}</button>
-        <button class="btn sm" data-teacher>教師模式</button>
       </div>
     </div>
     <div class="home-main">
@@ -2472,7 +2279,6 @@ function renderHome() {
     else startLevel(next);
   };
   $$('[data-go]', el).forEach(b => b.onclick = () => go(b.dataset.go));
-  $('[data-teacher]', el).onclick = openTeacher;
   $('[data-reduce]', el).onclick = () => { S.settings.reduce = !S.settings.reduce; save(); applySettings(); renderHome(); };
   $('[data-sound]', el).onclick = () => { S.settings.sound = !S.settings.sound; save(); if (S.settings.sound) { SFX.unlock(); SFX.play('toggle'); } renderHome(); };
   if (HAS3D) system3D($('#homecv'), { zoom: 1.1, moleDay: isMoleDay(), spinEgg: true, click: n => { if (unlocked(n)) startLevel(n); else toast(`先完成第 ${n - 1} 站才能前往`); } }); else homeCanvas($('#homecv'));
@@ -2537,7 +2343,7 @@ function renderMap() {
   setPageBg();
   const el = $('#scr-map');
   el.innerHTML = `<div class="wrap">
-    <div class="head-row"><button class="btn sm ghost" data-home>← 首頁</button><h2 style="flex:1">星圖</h2><a class="btn sm ghost" href="${SITE_URL}" target="_top">理化實驗基地</a><button class="btn sm" data-teacher>教師模式</button></div>
+    <div class="head-row"><button class="btn sm ghost" data-home>← 首頁</button><h2 style="flex:1">星圖</h2><a class="btn sm ghost" href="${SITE_URL}" target="_top">理化實驗基地</a></div>
     <div class="mapgrid">${LEVEL_META.map(m => {
       const ok = unlocked(m.n), st = S.stars[m.n] || 0, dn = !!S.done[m.n];
       return `<button class="panel mapcard${ok ? '' : ' locked'}${dn ? ' done' : ''}" data-lv="${m.n}" aria-disabled="${!ok}">
@@ -2546,7 +2352,6 @@ function renderMap() {
         <span class="mcstat"><span>${dn ? `<span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span> 已修復` : ok ? '可前往' : '完成上一站解鎖'}</span><span class="mcmin">約 ${m.min} 分鐘</span></span></span></button>`;
     }).join('')}</div></div>`;
   $('[data-home]', el).onclick = () => go('home');
-  $('[data-teacher]', el).onclick = openTeacher;
   $$('[data-lv]', el).forEach(b => b.onclick = () => { const n = +b.dataset.lv; if (unlocked(n)) startLevel(n); else toast(`先完成第 ${n - 1} 站`); });
 }
 
@@ -2853,11 +2658,11 @@ function startLevel(lv, opts) {
   let seed, idx = 0, stats = freshStats();
   let flags = {};
   if (opts.resume && S.active && S.active.lv === lv) { seed = S.active.seed; idx = S.active.idx || 0; stats = S.active.stats || stats; flags = S.active.flags || {}; }
-  else { seed = opts.seed || (S.nextSeed && S.nextSeed[lv]) || newSeed(); if (S.nextSeed) delete S.nextSeed[lv]; }
-  const def = lv === 'T' ? opts.def : LEVELS[lv];
+  else { seed = opts.seed || newSeed(); }
+  const def = LEVELS[lv];
   const tasks = def.build(MV.rng(seed));
   if (idx > tasks.length) idx = tasks.length;
-  L = { lv, def, tasks, idx, seed, stats, meta: lv === 'T' ? { n: 'T', name: '教師自訂任務', sub: '自訂練習' } : LEVEL_META[lv - 1], flags };
+  L = { lv, def, tasks, idx, seed, stats, meta: LEVEL_META[lv - 1], flags };
   if (lv !== 'T') { S.active = { lv, seed, idx, stats, flags }; save(); }
   show('level'); renderShell();
   if (lv !== 'T' && !opts.resume && idx === 0) renderIntro(); else renderTask();
@@ -4026,184 +3831,7 @@ function renderEnding(st, stars) {
   $('[data-prof]', el).onclick = () => go('profile');
 }
 
-/* =================== 教師模式 =================== */
-const TYPE_NAMES = { n2N: '莫耳數 → 粒子個數', N2n: '粒子個數 → 莫耳數', n2m: '莫耳數 → 質量', m2n: '質量 → 莫耳數', N2m: '粒子個數 → 質量（兩步）', m2N: '質量 → 粒子個數（兩步）' };
-let TTAB = 'levels';
-/* 教師碼：避免學生在自己的裝置上打開答案或重置進度（不是資安防護，只是一道門檻）。
-   要更換教師碼，改下面這一行。 */
-const TEACHER_CODE = '1023';
-let TEACHER_OK = false;
-try { TEACHER_OK = sessionStorage.getItem('moleverse.teacher') === '1'; } catch (e) {}
-function teacherGate(then) {
-  const root = $('#modal-root');
-  root.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="輸入教師碼"><div class="panel" style="width:min(380px,100%)">
-    <h2>教師模式</h2><p class="small dim" style="margin:0">請輸入教師碼。</p>
-    <div class="ans"><input id="t-code" type="password" inputmode="numeric" autocomplete="off" aria-label="教師碼" enterkeyhint="go"></div>
-    <div class="small" data-cm style="color:var(--red);min-height:1.4em"></div>
-    <div class="actions"><button class="btn ghost" data-x>取消</button><button class="btn primary" data-ok>進入</button></div></div></div>`;
-  const inp = $('#t-code', root), go = () => {
-    if (inp.value.trim() === TEACHER_CODE) { TEACHER_OK = true; try { sessionStorage.setItem('moleverse.teacher', '1'); } catch (e) {} then(); }
-    else { $('[data-cm]', root).textContent = '教師碼不正確'; inp.select(); }
-  };
-  $('[data-ok]', root).onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
-  $('[data-x]', root).onclick = () => { root.innerHTML = ''; };
-  setTimeout(() => inp.focus(), 30);
-}
-function openTeacher(tab) {
-  if (typeof tab === 'string') TTAB = tab;
-  if (!TEACHER_OK) { teacherGate(() => openTeacher(TTAB)); return; }
-  const root = $('#modal-root');
-  const tabs = [['levels', '關卡快速進入'], ['custom', '自訂題目'], ['settings', '課堂設定'], ['errors', '錯誤統計'], ['answers', '答案解析'], ['tests', '計算測試'], ['log', '學習紀錄匯出'], ['reset', '重置進度']];
-  root.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="教師模式"><div class="panel">
-    <div class="head-row"><h2>教師模式</h2><button class="btn sm" data-close>關閉</button></div>
-    <p class="small dim" style="margin:0">本機版本：所有進度與紀錄只存在這台裝置的瀏覽器中，沒有帳號或跨裝置同步。</p>
-    <div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${k === TTAB}" data-tab="${k}">${t}</button>`).join('')}</div>
-    <div data-body></div></div></div>`;
-  $('[data-close]', root).onclick = closeTeacher;
-  $('.modal', root).onclick = e => { if (e.target.classList.contains('modal')) closeTeacher(); };
-  $$('[data-tab]', root).forEach(b => b.onclick = () => openTeacher(b.dataset.tab));
-  const body = $('[data-body]', root);
-  ({ levels: tLevels, custom: tCustom, settings: tSettings, errors: tErrors, answers: tAnswers, tests: tTests, log: tLog, reset: tReset })[TTAB](body);
-}
-function closeTeacher() { $('#modal-root').innerHTML = ''; if (CUR === 'home') renderHome(); if (CUR === 'map') renderMap(); }
-
-function tLevels(b) {
-  b.innerHTML = `<div class="planets">${LEVEL_META.map(m => `<div class="panel" style="display:grid;gap:6px"><span class="label">第 ${m.n} 站</span><b>${m.name}</b><span class="small dim">${fx(m.goal)}</span><span class="small">${S.done[m.n] ? '本裝置已完成' : '未完成'}</span><button class="btn sm primary" data-go="${m.n}">直接進入</button></div>`).join('')}</div>
-    <div class="toggle" style="margin-top:10px"><span>解鎖全部關卡（學生畫面也可自由選關）</span><button class="switch" role="switch" aria-checked="${S.settings.unlockAll}" data-ua></button></div>`;
-  $$('[data-go]', b).forEach(x => x.onclick = () => { closeTeacher(); startLevel(+x.dataset.go); });
-  $('[data-ua]', b).onclick = () => { S.settings.unlockAll = !S.settings.unlockAll; save(); openTeacher(); };
-}
-function tCustom(b) {
-  b.innerHTML = `<div class="formgrid">
-    <label>題型<select id="t-type">${Object.keys(TYPE_NAMES).map(k => `<option value="${k}">${TYPE_NAMES[k]}</option>`).join('')}</select></label>
-    <label>物質<select id="t-sub"><option value="">隨機</option>${MV.SUBSTANCES.map(s => `<option value="${s.id}">${s.formula} ${s.name}（${s.entity}）</option>`).join('')}</select></label>
-    <label>第 1 題已知值 <span data-gu></span><input id="t-val" placeholder="留空＝隨機，例如 36 或 1.2044e24" inputmode="decimal"></label>
-    <label>題數<select id="t-cnt">${[1, 3, 5, 8, 10].map(n => `<option ${n === 5 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label>作答方式<select id="t-mode"><option value="calc">直接作答</option><option value="route">傳送門逐步作答</option></select></label>
-    <label>要求說明公式<select id="t-ex"><option value="0">否</option><option value="1">是</option></select></label>
-  </div>
-  <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn primary" data-start>開始自訂任務</button><span class="small dim" data-msg></span></div>
-  <p class="small dim">自訂任務使用相同的中央計算引擎判分與診斷，不會計入星球進度與經驗值，但作答會寫入學習紀錄（第「T」站）。</p>`;
-  const gu = () => { const t = MV.TYPES[$('#t-type', b).value][0]; $('[data-gu]', b).textContent = `（單位：${t === 'N' ? '個' : unitOf(t)}）`; };
-  $('#t-type', b).onchange = gu; gu();
-  $('[data-start]', b).onclick = () => {
-    const type = $('#t-type', b).value, id = $('#t-sub', b).value || null, raw = $('#t-val', b).value.trim(), cnt = +$('#t-cnt', b).value, mode = $('#t-mode', b).value, ex = $('#t-ex', b).value === '1';
-    let given;
-    if (raw) { const p = MV.validateAmountInput(raw); if (!p.ok) { $('[data-msg]', b).textContent = p.msg; return; } if (p.value === 0) { $('[data-msg]', b).textContent = '已知值為 0 沒有計算意義，請輸入大於 0 的數'; return; } given = p.value; }
-    const def = { story: '教師自訂練習。依照老師指定的題型與數值作答。', goals: [TYPE_NAMES[type], id ? '物質：' + subLabel(id) : '物質：隨機'],
-      build(r) {
-        const out = [];
-        for (let i = 0; i < cnt; i++) {
-          const q = MV.makeQuestion({ type, id: id || undefined, ids: ['H2O', 'CO2', 'O2', 'H2', 'NaCl', 'C', 'O'], given: i === 0 ? given : undefined, seed: Math.floor(r() * 1e9) });
-          out.push({ kind: mode, title: `自訂 ${i + 1}：${TYPE_NAMES[type]}`, phase: ['計算', '回饋'], q, explain: ex && mode === 'calc', showFormula: true });
-        }
-        return out;
-      } };
-    closeTeacher(); startLevel('T', { def });
-  };
-}
-function tSettings(b) {
-  const items = [['na6022', '亞佛加厥數用精確值 6.022 × 10²³（關閉＝課本與會考用的 6 × 10²³）'], ['hints', '提示系統（三段提示與類題）'], ['formulas', '顯示公式卡'], ['timer', '第 6 站倒數計時（預設值，關卡中也可關閉）'], ['reduce', '減少動態效果'], ['project', '投影大畫面模式（放大字級）']];
-  b.innerHTML = `<div style="display:grid;gap:8px">${items.map(([k, t]) => `<div class="toggle"><span>${t}</span><button class="switch" role="switch" aria-checked="${!!S.settings[k]}" data-k="${k}"></button></div>`).join('')}</div>
-    <p class="small dim">設定會保存在這台裝置。關閉提示時，系統仍會顯示錯誤類型，但不提供公式與解法；連續答錯 5 次才顯示解法。</p>`;
-  $$('[data-k]', b).forEach(x => x.onclick = () => { const k = x.dataset.k; S.settings[k] = !S.settings[k]; save(); applySettings(); x.setAttribute('aria-checked', S.settings[k]); });
-}
-function tErrors(b) {
-  const lvls = Object.keys(S.errorsByLevel).sort();
-  const wrong = S.log.filter(r => !r.correct && r.errorType).slice(-20).reverse();
-  b.innerHTML = `<div class="formgrid" style="align-items:start">
-    <div class="panel"><h3>全部錯誤類型</h3><div style="margin-top:8px">${errBars(S.errors)}</div></div>
-    <div class="panel"><h3>各站錯誤分布</h3><div class="tblwrap" style="margin-top:8px"><table class="rec"><tr><th>站</th>${Object.keys(MV.ERR).map(k => `<th>${MV.ERR[k].replace('錯誤', '').replace('或進位', '')}</th>`).join('')}</tr>
-      ${lvls.length ? lvls.map(l => `<tr><td>${l}</td>${Object.keys(MV.ERR).map(k => `<td>${(S.errorsByLevel[l] || {})[k] || 0}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="7" class="dim">尚無資料</td></tr>`}</table></div></div>
-  </div>
-  <div class="panel" style="margin-top:10px"><h3>最近 20 筆錯誤</h3><div class="tblwrap"><table class="rec"><tr><th>站 / 任務</th><th>學生答案</th><th>正確答案</th><th>錯誤類型</th><th>步驟</th></tr>
-    ${wrong.map(r => `<tr><td>${r.level}-${r.taskNo} ${r.task}</td><td>${r.answer || ''}</td><td>${r.correctAnswer || ''}</td><td>${r.errorLabel || ''}</td><td>${r.errorStep || ''}</td></tr>`).join('') || '<tr><td colspan="5" class="dim">尚無錯誤紀錄</td></tr>'}</table></div></div>`;
-}
-function previewSeed(lv) {
-  if (S.active && S.active.lv === lv) return { seed: S.active.seed, note: '學生目前正在作答的題目' };
-  S.nextSeed = S.nextSeed || {};
-  if (!S.nextSeed[lv]) { S.nextSeed[lv] = newSeed(); save(); }
-  return { seed: S.nextSeed[lv], note: '下次進入此站時會出現的題目' };
-}
-let ANS_LV = 1;
-function tAnswers(b) {
-  const ps = previewSeed(ANS_LV);
-  const tasks = LEVELS[ANS_LV].build(MV.rng(ps.seed));
-  const qBlock = q => `<div>已知：${q.givenText} ${q.from === 'N' ? '個' + MV.sub(q.id).entity : unitOf(q.from)}（${subLabel(q.id)}）　求 ${Q[q.to].name}</div>
-    <div>答案：<b class="mono" style="color:var(--gold)">${MV.fmtAuto(q.correct, q.to)} ${q.to === 'N' ? '個' + MV.sub(q.id).entity : unitOf(q.to)}</b>（判分容許：${q.sig} 位有效數字）</div>
-    <div class="sol">${MV.solutionLines(q).map(l => `<div>${fx(l)}</div>`).join('')}</div><div class="small dim">教學重點：${fx(TEACH[q.type])}</div>`;
-  b.innerHTML = `<div class="head-row"><div class="seg">${LEVEL_META.map(m => `<button data-l="${m.n}" aria-pressed="${m.n === ANS_LV}">第 ${m.n} 站</button>`).join('')}</div>
-    <span class="small dim">${ps.note}</span>${ps.note.indexOf('下次') === 0 ? '<button class="btn sm" data-re>重新出題</button>' : ''}</div>
-    <div class="ansview" style="margin-top:10px">${tasks.map((t, i) => {
-      let body = '';
-      if (t.kind === 'relmass') body = `<div>${t.a} 個甲原子與 ${t.c} 個碳原子平衡 → 甲的原子量 = ${t.c} × 12 ÷ ${t.a} = <b style="color:var(--green)">${t.ans}</b>（${t.el}）</div><div class="small dim">教學重點：原子量是和碳-12 比較的比較值，沒有單位。</div>`;
-      else if (t.kind === 'sort') body = `<div>各 ${t.mass} 公克，分子數由多到少：<b style="color:var(--green)">${t.ids.slice().sort((a, b) => MV.molarMass(a) - MV.molarMass(b)).map(id => MV.sub(id).formula).join(' > ')}</b></div><div class="small dim">教學重點：同質量時，分子量越小，分子數越多。</div>`;
-      else if (t.kind === 'expr') body = `<div>少排放 ${t.kg} 公斤 CO₂：<b class="mono" style="color:var(--green)">${t.kg} × 1000 ÷ 44 × ${MV.NA_TEXT}</b>（順序可不同，只要值相同都算對）</div><div class="small dim">教學重點：公斤 → 公克 → 莫耳數 → 分子個數；只列算式，不必計算。</div>`;
-      else if (t.kind === 'pnum') body = `<div>${t.prompt}</div><div>科學答案：<b style="color:var(--green)">${t.answer} ${t.unit}</b>（預測題不扣分）</div><div class="small dim">${t.why}</div>`;
-      else if (t.kind === 'bpred') body = `<div>1 mol H₂O（18 g）與 1 mol CO₂（44 g）：學生點選會下沉的盤子。科學答案：<b style="color:var(--green)">右盤 CO₂ 下沉</b>（預測題不扣分）。</div>`;
-      else if (t.kind === 'table') body = t.rows.map(q => qBlock(q)).join('') + '<div class="small dim">教學重點：同一張表上同時練「× 亞佛加厥數」與「÷ 亞佛加厥數」。</div>';
-      else if (t.kind === 'split') body = `<div>${t.n} mol O₂ → ${2 * t.n} mol O；O 的原子量 16；O₂ 的分子量 32。</div><div class="small dim">教學重點：拆開後粒子數 ×2，總質量不變（${t.n * 32} g）。</div>`;
-      else if (t.kind === 'redpen') { const bad = t.lines.flat().find(x => x.bad); body = `<div>學生要圈出：<b style="color:var(--red)">${fx(bad.t)}</b> → 應為 <b style="color:var(--green)">${fx(bad.fixTo)}</b></div>${qBlock(t.q)}`; }
-      else if (t.kind === 'calc' || t.kind === 'route') body = qBlock(t.q) + (t.explain ? '<div class="small">答對後另需在公式組裝台組出所用公式。</div>' : '') + (t.kind === 'route' ? `<div class="small">路線：${RT(MV.route(t.q.from, t.q.to))}；${t.showFormula ? '顯示公式' : '不顯示公式（提示後才出現）'}</div>` : '');
-      else if (t.kind === 'build') body = `<div>組成：${MV.sub(t.id).formula}　${massTerm(t.id)} = ${MV.molarMassWork(t.id)}</div><div class="small dim">教學重點：下標是原子個數；原子量要乘個數再相加。${t.id === 'NaCl' ? '之後學生要在晶格上圈出 1 個 Na⁺ 與 1 個相鄰的 Cl⁻，體會「NaCl 單位」。' : ''}</div>`;
-      else if (t.kind === 'obs') body = `<div>學生把觀測艙調到 ${t.targets.join('、')} mol 並記錄。每 1 團固定代表 ${MV.fmtSci(MV.molesToParticles(1 / 20), 4)} 個分子（超過 5 mol 時明確切換為 1 團 = 1 mol）；不足 1 團畫成不完整的一團。</div><div class="small dim">教學重點：莫耳數 ×k → 粒子數 ×k；團是示意，不是分子形狀；樣品區變大是取出的量變多，不是變擠；粒子從物質庫取出，不是憑空產生。</div>`;
-      else if (t.kind === 'core') body = t.slots.map(s => `<div class="item"><b>注入口 ${s.key}：${s.name}</b>${s.rx ? `<div>${s.q.story}</div><div>答案：<b class="mono" style="color:var(--gold)">${MV.fmtAuto(s.q.correct, 'N')} 個 O₂ 分子</b></div><div class="sol">${s.q.lines.map(l => `<div>${l}</div>`).join('')}</div>` : qBlock(s.q)}</div>`).join('');
-      return `<div class="item"><span class="label">任務 ${i + 1}：${t.title}</span>${body}</div>`;
-    }).join('')}</div>`;
-  $$('[data-l]', b).forEach(x => x.onclick = () => { ANS_LV = +x.dataset.l; tAnswers(b); });
-  const re = $('[data-re]', b); if (re) re.onclick = () => { S.nextSeed[ANS_LV] = newSeed(); save(); tAnswers(b); };
-}
-function tTests(b) {
-  const res = MV_RUN_TESTS(MV);
-  // 額外：所有關卡的題目答案都等於中央引擎重算結果
-  const extra = [];
-  for (let lv = 1; lv <= 6; lv++) {
-    let ok = true, msg = '';
-    for (let k = 0; k < 20 && ok; k++) {
-      const tasks = LEVELS[lv].build(MV.rng(1000 + k * 7 + lv));
-      const qs = []; tasks.forEach(t => { if (t.q) qs.push(t.q); if (t.rows) t.rows.forEach(q => qs.push(q)); if (t.slots) t.slots.forEach(s => !s.rx && qs.push(s.q)); });
-      qs.forEach(q => { const c = MV.convert(q.from, q.to, q.given, q.id).result; if (c !== q.correct || MV.parseNumber(q.givenText).value !== q.given) { ok = false; msg = `${q.type} ${q.id} ${q.givenText}`; } });
-    }
-    extra.push({ name: `第 ${lv} 站：20 組隨機題目的答案都由中央引擎計算，已知值與顯示一致`, pass: ok, detail: msg });
-  }
-  const all = res.concat(extra), pass = all.filter(x => x.pass).length;
-  b.innerHTML = `<div class="head-row"><h3>計算引擎自動測試</h3><span class="chip ${pass === all.length ? 'green' : 'red'}">${pass} / ${all.length} 通過</span><button class="btn sm" data-run>重新執行</button></div>
-    <div class="testlist" style="margin-top:8px">${all.map(t => `<div class="${t.pass ? 'p' : 'x'}">${t.pass ? '通過' : '失敗'}　${t.name}${t.pass ? '' : '　→ ' + t.detail}</div>`).join('')}</div>`;
-  $('[data-run]', b).onclick = () => tTests(b);
-}
-function csvOf(rows) {
-  const cols = ['time', 'level', 'taskNo', 'task', 'kind', 'qType', 'substance', 'entity', 'given', 'answer', 'correctAnswer', 'correct', 'attempts', 'hintLevel', 'errorType', 'errorLabel', 'errorStep', 'step', 'slot'];
-  const esc = v => { v = v === undefined || v === null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  return [cols.join(',')].concat(rows.map(r => cols.map(c => esc(r[c])).join(','))).join('\n');
-}
-function tLog(b) {
-  const summary = { exportedAt: new Date().toISOString(), device: '單一裝置本機紀錄', researchLevel: MV.researchLevel(S.xp), xp: S.xp, levelsDone: S.done, stars: S.stars, errors: S.errors, errorsByLevel: S.errorsByLevel, records: S.log };
-  b.innerHTML = `<p class="small dim" style="margin:0">共 ${S.log.length} 筆作答紀錄。瀏覽器限制此頁面直接下載檔案，請按「複製」後貼到文字檔或試算表（CSV 可直接貼進 Google 試算表 / Excel）。</p>
-    <div class="seg" style="margin:8px 0"><button data-f="csv" aria-pressed="true">CSV</button><button data-f="json" aria-pressed="false">JSON</button></div>
-    <textarea class="export" readonly data-ta></textarea>
-    <div class="actions" style="justify-content:flex-start"><button class="btn primary" data-copy>複製全部</button><span class="small" data-cm></span></div>`;
-  const ta = $('[data-ta]', b);
-  const set = f => { ta.value = f === 'csv' ? csvOf(S.log) : JSON.stringify(summary, null, 2); $$('[data-f]', b).forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f)); };
-  $$('[data-f]', b).forEach(x => x.onclick = () => set(x.dataset.f)); set('csv');
-  $('[data-copy]', b).onclick = () => {
-    const done = ok => { $('[data-cm]', b).textContent = ok ? '已複製' : '請手動選取文字後複製（已幫你全選）'; if (!ok) { ta.focus(); ta.select(); } };
-    try { navigator.clipboard.writeText(ta.value).then(() => done(true), () => done(false)); } catch (e) { done(false); }
-  };
-}
-function tReset(b) {
-  b.innerHTML = `<div style="display:grid;gap:8px">${LEVEL_META.map(m => `<div class="toggle"><span>第 ${m.n} 站 ${m.name}${S.done[m.n] ? '（已完成）' : ''}</span><button class="btn sm" data-r="${m.n}">重置此站</button></div>`).join('')}
-    <div class="toggle"><span><b>全部重置</b>：進度、經驗值、圖鑑與學習紀錄（設定保留）</span><button class="btn sm" data-all>全部重置</button></div></div><p class="small" data-m></p>`;
-  const arm = (btn, fn) => { if (btn.dataset.armed) { fn(); return; } btn.dataset.armed = 1; btn.textContent = '再按一次確認'; btn.style.borderColor = 'var(--red)'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = btn.dataset.all !== undefined ? '全部重置' : '重置此站'; btn.style.borderColor = ''; } }, 4000); };
-  $$('[data-r]', b).forEach(x => x.onclick = () => arm(x, () => {
-    const n = +x.dataset.r; delete S.done[n]; delete S.stars[n];
-    Object.keys(S.awarded).forEach(k => { if (k.indexOf(`L${n}-`) === 0) delete S.awarded[k]; });
-    if (S.active && S.active.lv === n) S.active = null; save(); tReset(b); $('[data-m]', b).textContent = `第 ${n} 站已重置（該站經驗值可重新取得；已累積的經驗值不扣除）。`;
-  }));
-  $('[data-all]', b).onclick = e => arm(e.currentTarget, () => { const st = S.settings; S = freshSave(); S.settings = st; save(); tReset(b); $('[data-m]', b).textContent = '已全部重置。'; });
-}
-
 /* =================== 啟動 =================== */
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal-root').innerHTML) closeTeacher(); });
 load(); applySettings(); startBackground(); go('home');
 
 </script>
