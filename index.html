@@ -1294,6 +1294,17 @@
   .card.is-soon .card-icon{ filter:grayscale(.35); }
   .play-link.is-soon{ background:#fff; color:var(--ink-soft); border:2.5px dashed var(--navy); box-shadow:none; cursor:default; }
   .play-link.is-soon:hover, .play-link.is-soon:active{ transform:none; box-shadow:none; background:#fff; }
+
+  /* ===== 第一層分類：遊戲／模擬 ===== */
+  .type-tabs{ display:flex; justify-content:center; gap:14px; margin:0 auto 22px; max-width:560px; }
+  .type-tab{ flex:1; min-height:60px; padding:10px 18px; border:3px solid var(--navy); border-radius:16px; background:#fff; color:var(--navy); font-family:inherit; font-size:1.2rem; font-weight:900; cursor:pointer; box-shadow:4px 4px 0 var(--navy); transition:transform .15s, box-shadow .15s, background .15s; }
+  .type-tab small{ margin-left:8px; font-size:.82rem; font-weight:700; }
+  .type-tab:hover{ transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--navy); }
+  .type-tab[aria-pressed="true"]{ background:var(--navy); color:#fff; box-shadow:4px 4px 0 var(--orange); }
+  .type-tab:focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .chip:disabled{ opacity:.42; cursor:not-allowed; transform:none; box-shadow:none; }
+  .empty-switch{ display:block; margin:14px auto 0; padding:10px 18px; border:2.5px solid var(--navy); border-radius:12px; background:var(--orange); color:var(--navy); font:inherit; font-weight:900; cursor:pointer; }
+  @media (max-width:520px){ .type-tabs{ gap:10px; margin-bottom:16px; } .type-tab{ min-height:52px; font-size:1.08rem; padding:8px 10px; } }
 </style>
 </head>
 <body>
@@ -1312,7 +1323,7 @@
           </div>
           <h1>歡迎來到<br><span class="headline-highlight">理化實驗基地</span></h1>
           <p class="subtitle">動手玩一玩，從遊戲裡找出科學的規律！</p>
-          <button type="button" id="heroCta" class="hero-cta">開始探索遊戲 <span class="cta-arrow">→</span></button>
+          <button type="button" id="heroCta" class="hero-cta">開始探索 <span class="cta-arrow">→</span></button>
         </div>
 
         <div class="hero-visual">
@@ -1336,6 +1347,7 @@
       <div class="nav-links">
         <a href="#" id="navBackHome">回到開始畫面</a>
         <a href="#games">遊戲探索</a>
+        <a href="#sims">模擬探索</a>
         <a href="#about">關於老師</a>
       </div>
     </div>
@@ -1349,9 +1361,10 @@
 
     <section class="controls" id="games">
       <div class="section-head">
-        <h2>遊戲探索</h2>
-        <p>挑一款遊戲，開始你的理化冒險</p>
+        <h2 id="typeTitle">遊戲探索</h2>
+        <p id="typeLead">挑一款遊戲，開始你的理化冒險</p>
       </div>
+      <div class="type-tabs" id="typeTabs" role="group" aria-label="選擇遊戲或模擬"></div>
       <div class="search-row">
         <span class="search-icon">🔍</span>
         <input type="text" id="searchInput" placeholder="搜尋遊戲名稱或單元…">
@@ -1394,6 +1407,7 @@
 /* =========================================================
    遊戲資料庫 — 未來新增遊戲，直接在下方陣列新增一筆物件即可
    category 可用值：8up / 8down / 9up / 9down
+   type: 'sim' 代表科學模擬，會放在「模擬」分區，不顯示難度；沒寫 type 就是遊戲
    ========================================================= */
 const games = [
   {
@@ -1666,6 +1680,15 @@ const dailyFacts = [
 ];
 
 let activeFilter = 'all';
+
+/* ---------- 第一層分類：遊戲／模擬（網址 #games／#sims） ---------- */
+const typeDefs = {
+  game: { hash:'#games', label:'遊戲', unit:'款', title:'遊戲探索', lead:'挑一款遊戲，開始你的理化冒險', search:'搜尋遊戲名稱或單元…', soon:'這個學期的遊戲還在製作中，敬請期待！' },
+  sim:  { hash:'#sims',  label:'模擬', unit:'個', title:'模擬探索', lead:'挑一個模擬，動手操作、觀察科學現象', search:'搜尋模擬名稱或單元…', soon:'這個學期的模擬還在製作中，敬請期待！' }
+};
+const typeOf = g => g.type === 'sim' ? 'sim' : 'game';
+const openCount = t => games.filter(g => g.link && typeOf(g) === t).length;
+let activeType = window.location.hash === '#sims' ? 'sim' : 'game';
 let playedGames = JSON.parse(localStorage.getItem('labPassPlayed') || '[]');
 
 /* ---------- 篩選列渲染 ---------- */
@@ -1675,22 +1698,59 @@ filterDefs.forEach(section => {
   cluster.className = 'filter-cluster';
   section.items.forEach(item => {
     const chip = document.createElement('button');
-    chip.className = 'chip' + (item.key === activeFilter ? ' active' : '');
+    chip.className = 'chip';
     chip.textContent = item.label;
     chip.dataset.key = item.key;
     chip.addEventListener('click', () => {
       if (item.key === activeFilter) return;
       activeFilter = item.key;
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      // 重新洗牌：舊卡片先縮小淡出，再讓新卡片依序彈出
-      gridEl.classList.add('out');
-      setTimeout(() => { renderGrid(); gridEl.classList.remove('out'); }, 200);
+      syncControls();
+      reshuffle();
     });
     cluster.appendChild(chip);
   });
   filterGroupsEl.appendChild(cluster);
 });
+
+const typeTabsEl = document.getElementById('typeTabs');
+Object.entries(typeDefs).forEach(([key, d]) => {
+  const tab = document.createElement('button');
+  tab.type = 'button';
+  tab.className = 'type-tab';
+  tab.dataset.type = key;
+  tab.innerHTML = `${d.label}<small>${openCount(key)} ${d.unit}</small>`;
+  tab.addEventListener('click', () => setType(key));
+  typeTabsEl.appendChild(tab);
+});
+
+// 更新分頁、標題與學期按鈕；目前分類沒有內容的學期不能按
+function syncControls(){
+  const d = typeDefs[activeType];
+  document.getElementById('typeTitle').textContent = d.title;
+  document.getElementById('typeLead').textContent = d.lead;
+  document.getElementById('searchInput').placeholder = d.search;
+  typeTabsEl.querySelectorAll('.type-tab').forEach(t => t.setAttribute('aria-pressed', t.dataset.type === activeType));
+  document.querySelectorAll('.chip').forEach(c => {
+    c.disabled = c.dataset.key !== 'all' && !games.some(g => typeOf(g) === activeType && g.category === c.dataset.key);
+    c.title = c.disabled ? d.soon : '';
+    c.classList.toggle('active', c.dataset.key === activeFilter);
+  });
+}
+
+// 重新洗牌：舊卡片先縮小淡出，再讓新卡片依序彈出
+function reshuffle(){
+  gridEl.classList.add('out');
+  setTimeout(() => { renderGrid(); gridEl.classList.remove('out'); }, 200);
+}
+
+function setType(type){
+  history.replaceState(null, '', typeDefs[type].hash);   // 從作品按瀏覽器「上一頁」時回到同一區
+  if (type === activeType) return;
+  activeType = type;
+  activeFilter = 'all';
+  syncControls();
+  reshuffle();
+}
 
 /* ---------- 卡片渲染 ---------- */
 const gridEl = document.getElementById('gameGrid');
@@ -1728,19 +1788,24 @@ function isNewGame(g){
 
 function renderGrid(){
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const filtered = games.filter(g => {
-    const matchesFilter = activeFilter === 'all' || g.category === activeFilter;
-    const matchesSearch = !q || g.name.toLowerCase().includes(q) || g.unit.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
-    return matchesFilter && matchesSearch;
-  });
+  const matchesSearch = g => !q || g.name.toLowerCase().includes(q) || g.unit.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
+  const filtered = games.filter(g => typeOf(g) === activeType && (activeFilter === 'all' || g.category === activeFilter) && matchesSearch(g));
 
   gridEl.innerHTML = '';
   emptyEl.style.display = filtered.length ? 'none' : 'block';
 
-  const categoryHasNoGamesAtAll = activeFilter !== 'all' && !games.some(g => g.category === activeFilter);
-  emptyEl.textContent = categoryHasNoGamesAtAll
-    ? '這個單元的遊戲還在製作中，敬請期待！'
-    : '找不到符合條件的遊戲，換個關鍵字或篩選試試看。';
+  emptyEl.textContent = `找不到符合條件的${typeDefs[activeType].label}，換個關鍵字或篩選試試看。`;
+  // 另一區找得到時，提供切換按鈕
+  const otherType = activeType === 'game' ? 'sim' : 'game';
+  const others = q && !filtered.length ? games.filter(g => typeOf(g) === otherType && matchesSearch(g)).length : 0;
+  if (others) {
+    const sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'empty-switch';
+    sw.textContent = `「${typeDefs[otherType].label}」有 ${others} 個結果，去看看 →`;
+    sw.addEventListener('click', () => setType(otherType));
+    emptyEl.appendChild(sw);
+  }
 
   const accents = ['accent-teal', 'accent-blue', 'accent-gold', 'accent-green'];
 
@@ -1761,7 +1826,7 @@ function renderGrid(){
     }
     const card = document.createElement('article');
     const accent = accents[i % accents.length];
-    const isNew = isNewGame(g);
+    const isNew = isNewGame(g) && !playedGames.includes(g.id);   // 已探索過就不再顯示 NEW，避免兩個標籤重疊
     card.className = `card reveal ${accent}` + (playedGames.includes(g.id) ? ' is-played' : '') + (isNew ? ' has-new' : '');
 
     card.innerHTML = `
@@ -1815,6 +1880,7 @@ function markPlayed(id){
 
 document.getElementById('searchInput').addEventListener('input', renderGrid);
 
+syncControls();
 renderGrid();
 
 /* ---------- 兩頁切換：開始畫面 ↔ 遊戲清單畫面（淡出→淡入過場） ---------- */
@@ -1845,7 +1911,7 @@ heroCta.addEventListener('click', () => goToGames('games'));
 
 /* 如果是從遊戲頁點「返回」連結過來（網址帶 #games），
    直接顯示遊戲清單頁，不用再按一次「開始探索遊戲」 */
-if (window.location.hash === '#games') {
+if (window.location.hash === '#games' || window.location.hash === '#sims') {
   pageStart.classList.add('hidden');
   pageGames.classList.remove('hidden');
 }
@@ -1854,7 +1920,9 @@ navBackHome.addEventListener('click', (e) => { e.preventDefault(); goToStart(); 
 document.querySelectorAll('.nav-links a[href^="#"]:not(#navBackHome)').forEach(link => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    goToGames(link.getAttribute('href').slice(1));
+    const target = link.getAttribute('href').slice(1);
+    if (target === 'games' || target === 'sims') setType(target === 'sims' ? 'sim' : 'game');
+    goToGames(target === 'sims' ? 'games' : target);
   });
 });
 
@@ -1896,7 +1964,7 @@ function pickFact(){
   eggText.textContent = dailyFacts[i];
 }
 pickFact();
-document.getElementById('gameCountPill').textContent = '🎮 ' + games.filter(g => g.link).length + ' 款探索遊戲';
+document.getElementById('gameCountPill').textContent = `🎮 ${openCount('game')} 款遊戲・${openCount('sim')} 個模擬`;
 document.getElementById('eggNext').addEventListener('click', () => {
   // 抽卡：卡片翻面，翻到側面時換內容
   eggCard.classList.remove('flip'); void eggCard.offsetWidth; eggCard.classList.add('flip');
