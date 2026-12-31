@@ -175,10 +175,6 @@ aside.side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sign{margin:28px 0 6px;text-align:right;font-size:12px;color:var(--muted);opacity:.7}
 h3.sec{font-size:18px;margin:26px 0 10px;font-weight:900}
 
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:50;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:-20px 0 40px -30px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .25s;visibility:hidden}
-.drawer.open{transform:none;visibility:visible}
-.drawer h2{margin:0 0 4px;font-size:22px;font-weight:900;display:flex;align-items:center}
-.drawer h4{margin:18px 0 8px;font-size:14px;font-weight:900;color:var(--muted)}
 .tgl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tgl label{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;cursor:pointer}
 .tgl input{width:18px;height:18px;accent-color:var(--vel)}
@@ -193,7 +189,6 @@ h3.sec{font-size:18px;margin:26px 0 10px;font-weight:900}
 .qlist{display:grid;gap:6px;margin-top:8px}
 .qitem{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:14px}
 .qitem .ans{font-family:"Chakra Petch",sans-serif;font-weight:700;color:var(--area);margin-left:6px}
-.scrim{position:fixed;inset:0;background:rgba(8,14,26,.45);z-index:45}
 .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,14,26,.55)}
 .modal .box{background:var(--panel);border-radius:22px;max-width:980px;width:100%;padding:20px;max-height:100%;overflow:auto}
 .modal h2{margin:0 0 6px;font-weight:900}
@@ -205,11 +200,6 @@ h3.sec{font-size:18px;margin:26px 0 10px;font-weight:900}
 .ql .cap{padding:10px 14px;font-weight:900;font-size:18px;min-height:52px}
 .toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:900;font-size:17px;box-shadow:var(--shadow);animation:pop .3s ease-out;max-width:calc(100% - 24px)}
 @keyframes pop{from{transform:translate(-50%,-10px);opacity:0}}
-.guide{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:min(860px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
-.guide .gs{font-family:"Chakra Petch",sans-serif;color:var(--lane);font-weight:700}
-.guide .gt{flex:1 1 300px;font-size:19px;font-weight:900}
-.guide .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
-.guide .btn.go{background:var(--vel);border-color:var(--vel);color:#fff}
 .reveal{margin-top:6px;font-size:22px;font-weight:900;color:var(--lane)}
 
 #g2svg{display:block;width:100%;height:210px}
@@ -217,20 +207,9 @@ h3.sec{font-size:18px;margin:26px 0 10px;font-weight:900}
 .g2cap{order:-1;font-size:13px;font-weight:700;background:var(--panel2);padding:8px 16px;border-bottom:1px solid var(--line);line-height:1.45}
 .bigRange{width:100%;height:44px;accent-color:var(--vel);margin:6px 0}
 .rangeLbl{display:flex;justify-content:space-between;font:600 13px "Chakra Petch","Noto Sans TC",sans-serif;color:var(--muted)}
-.mlog{display:grid;gap:4px;margin-top:6px;font-size:14px}
-.mlog div{display:flex;justify-content:space-between;background:var(--panel2);border-radius:8px;padding:6px 10px}
 .pulse{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--vel) 30%,transparent)}}
 body.proj{font-size:19px}
-body.proj .aux{display:none!important}
-body.proj #gsvg{height:clamp(360px,60vh,760px)}
-body.proj #tsvg{height:200px}
-body.proj .trackCard.two #tsvg{height:250px}
-body.proj .meter .v{font-size:34px}
-body.proj .say{font-size:20px}
-body.proj .fx{font-size:24px}
-body.proj .labgrid{grid-template-columns:minmax(0,1fr) 380px}
-body.proj .labhead h2{font-size:30px}
 
 @media (max-width:980px){
   .labgrid,body.proj .labgrid{grid-template-columns:1fr}
@@ -273,8 +252,6 @@ body.proj .labhead h2{font-size:30px}
   </nav>
   <div class="topR">
     <button class="btn sm" id="bQuick" title="一眼看懂">一眼看懂</button>
-    <button class="btn sm" id="bProj" title="教師投影模式">投影</button>
-    <button class="btn sm" id="bTeach" title="教師模式">教師</button>
   </div>
 </header>
 
@@ -347,7 +324,7 @@ body.proj .labhead h2{font-size:30px}
 
 <main id="pg-challenge" class="page" hidden>
   <div class="chHead">
-    <div><h2>位移面積挑戰</h2><div class="muted">從看懂水平線，一路挑戰到老師出的題目</div></div>
+    <div><h2>位移面積挑戰</h2><div class="muted">從看懂水平線，一路挑戰到綜合題</div></div>
     <span class="spacer"></span>
     <div class="xpbar"><div class="muted" style="font-size:13px;font-weight:700" id="xpText"></div><div class="bar"><i id="xpFill"></i></div></div>
   </div>
@@ -356,35 +333,7 @@ body.proj .labhead h2{font-size:30px}
   <div class="badges" id="badges"></div>
 </main>
 
-<div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="教師模式">
-  <h2>教師模式 <span class="spacer"></span><button class="btn sm" id="bCloseD">關閉</button></h2>
-  <div class="muted" style="font-size:14px">設定目前的實驗室：<b id="dKind"></b></div>
-  <h4>課堂流程</h4>
-  <div class="row"><button class="btn go" id="bGuide">教師引導模式（6 步）</button><button class="btn" id="bProj2">教師投影模式</button></div>
-  <h4>顯示控制</h4>
-  <div class="tgl" id="tgls"></div>
-  <h4>圖表範圍</h4>
-  <div class="frm">
-    <div><label for="rT">時間最大 (s)</label><input type="number" id="rT" min="2" max="60" step="1"></div>
-    <div><label for="rY0" id="rYminL">最小值</label><input type="number" id="rY0" step="1"></div>
-    <div><label for="rY1" id="rYmaxL">最大值</label><input type="number" id="rY1" step="1"></div>
-  </div>
-  <div class="row"><button class="btn sm" id="bRange">套用範圍</button><button class="btn sm" id="bZin">放大</button><button class="btn sm" id="bZout">縮小</button></div>
-  <h4>線段與節點（可直接改數字）</h4>
-  <div class="row" style="margin:0 0 8px;align-items:center"><label class="muted" for="nSeg" style="font-size:13px;font-weight:700">線段數量</label><input class="nIn" type="number" id="nSeg" min="1" max="8" value="3" style="width:70px"><button class="btn sm" id="bNSeg">重新分段</button></div>
-  <table class="ptab" id="ptab"></table>
-  <h4>出題</h4>
-  <div class="row"><button class="btn sm" id="bRand">隨機題目</button><button class="btn sm" id="bAuto">依目前圖形自動出題</button><button class="btn sm" id="bSaveCh">存成學生挑戰（第 7 關）</button></div>
-  <div class="qlist" id="qlist"></div>
-  <h4>即時迷思偵測（本機紀錄）</h4>
-  <div class="muted" style="font-size:13px">學生拖曳圖形時會跳出小問題；答錯的迷思類型會累計在這裡。</div>
-  <div class="mlog" id="mlog"></div>
-  <div class="row"><button class="btn sm" id="bMlogClear">清除紀錄</button></div>
-</aside>
-
 <div id="modalRoot"></div>
-<div id="guideBar" class="guide" hidden></div>
 <div id="toastRoot"></div>
 
 <script>
@@ -493,8 +442,7 @@ const S={
   predict:null, reason:null, level:null, cq:null, guide:null,
   drive:null, driveMsg:null, mq:null, link2:true, miscOn:true, miscSolved:{}, miscLog:LS.get('sd_misc',{}),
   ver:0, dirty:true, infoKey:'', mKey:'',
-  prog:LS.get('sd_prog',{done:{},badges:{}}),
-  teacherCh:LS.get('sd_teacher',null)
+  prog:LS.get('sd_prog',{done:{},badges:{}})
 };
 const lab=()=>S.labs[S.kind];
 function Tend(){return Math.max(...lab().lines.map(l=>lastT(l.pts)));}
@@ -783,7 +731,7 @@ function renderTools(){
   $('#tools').innerHTML=h;
   $('#preset').onchange=e=>{const i=e.target.value;if(i==='')return;exitSpecial();lab().lines=mkLines(k,[PRESETS[k][i][1]]);fitRange();S.sel=null;resetT();renderTools();e.target.value='';};
   $('#bAdd').onclick=addNode; $('#bDel').onclick=delNode;
-  if($('#bShowD')) $('#bShowD').onclick=()=>{S.show.area=true;S.t=0;S.playEnd=null;S.playing=true;edited();syncDrawer();};
+  if($('#bShowD')) $('#bShowD').onclick=()=>{S.show.area=true;S.t=0;S.playEnd=null;S.playing=true;edited();};
   $('#bPred').onclick=()=>{if(S.predict){exitSpecial();renderTools();edited();}else startPredict();};
   if($('#bCmp')) $('#bCmp').onclick=toggleCompare;
   $('#bDrive').onclick=()=>{if(S.drive){exitSpecial();renderTools();edited();}else startDrive();};
@@ -861,7 +809,7 @@ gsvg.addEventListener('pointermove',e=>{
   if(S.preview){const a=p[S.preview.seg],b=p[S.preview.seg+1]; if(!b||b.t-a.t<=EPS){S.t=Math.min(S.preview.saveT,Tend());S.preview=null;}}
   edited();
 });
-function endDrag(){ if(!S.drag) return; const D=S.drag; S.drag=null; try{detectMisc(D);}catch(_){} if(S.preview){S.t=Math.min(S.preview.saveT,Tend());S.preview=null;} edited(); updateToolState(); syncPtab(); }
+function endDrag(){ if(!S.drag) return; const D=S.drag; S.drag=null; try{detectMisc(D);}catch(_){} if(S.preview){S.t=Math.min(S.preview.saveT,Tend());S.preview=null;} edited(); updateToolState(); }
 gsvg.addEventListener('pointerup',endDrag); gsvg.addEventListener('pointercancel',endDrag);
 
 function resetT(){S.t=0;S.playing=false;S.stepTarget=null;S.playEnd=null;edited();}
@@ -1039,7 +987,7 @@ const LEVELS=[
   {id:6,name:'複合圖形',desc:'正負面積相加',kind:'vt',type:'quiz',qs:[
     {lines:[[[0,6],[1,6]],[[0,2],[5,2]]],q:'A 的速度比較大，B 的速度比較小。誰的位移比較大？',opts:['A 位移比較大','B 位移比較大','一樣大'],a:1,hints:{0:'高度代表速度，面積才和位移有關。',2:'分別算算看兩塊長方形的面積。'},good:'A：6 × 1 = 6 m；B：2 × 5 = 10 m。面積大的 B 位移比較大！'},
     {lines:[[[0,4],[2,4],[2,0],[5,0],[5,-2],[7,-2]]],q:'這台車 0～7 s 的總位移是多少？',unit:'m',a:4,wrong:[[12,'12 m 是「路程」！位移要考慮正負：時間軸下方的面積要算負的。'],[-4,'只算了最後一塊喔，前面的面積也要加進來。'],[8,'別忘了第三塊在時間軸下方，要減掉。']],hint:'把每一塊面積算出來，時間軸下方的算負的，再全部加起來。',good:'第一區 +8 m，第二區 0 m，第三區 −4 m，總位移 = +4 m。'}]},
-  {id:7,name:'教師挑戰題',desc:'老師出的題目',kind:'xt',type:'quiz',qs:[]}
+  {id:7,name:'綜合挑戰題',desc:'每次題目都不同',kind:'xt',type:'quiz',qs:[]}
 ];
 const BADGES=[['速度偵探','完成第 1、2 關',[1,2],'var(--pos)'],['斜率分析師','完成第 3、4 關',[3,4],'var(--vel)'],['位移破解者','完成第 5、6 關',[5,6],'var(--area)'],['運動圖像大師','完成第 7 關',[7],'var(--time)']];
 function autoQs(kind,pts){
@@ -1062,7 +1010,7 @@ function randomPts(kind){
   return pts;
 }
 function level7(){
-  const tc=S.teacherCh; const kind=tc?tc.kind:(Math.random()<.5?'xt':'vt'); const pts=tc?tc.pts:randomPts(kind);
+  const kind=Math.random()<.5?'xt':'vt', pts=randomPts(kind);
   const qs=shuffle(autoQs(kind,P(pts))).slice(0,3).map(q=>({...q,lines:[pts]}));
   return {...LEVELS[6],kind,qs};
 }
@@ -1095,7 +1043,6 @@ function renderMission(){
   $('#mExit').onclick=()=>{exitSpecial();edited();go('challenge');};
 }
 function levelDone(lv){
-  if(lv.id==='S'){toast('全部答對！老師的題目完成');return;}
   const first=!S.prog.done[lv.id]; S.prog.done[lv.id]=true;
   BADGES.forEach(([n,,need],bi)=>{if(!S.prog.badges[n]&&need.every(i=>S.prog.done[i])){S.prog.badges[n]=true;setTimeout(()=>toast('獲得徽章：'+n+'！',3600,IMG['b'+(bi+1)]),1100);}});
   LS.set('sd_prog',S.prog);
@@ -1105,7 +1052,7 @@ function renderChallenge(){
   const done=LEVELS.filter(l=>S.prog.done[l.id]).length;
   $('#xpText').textContent=`偵探等級 ${done} / 7`; $('#xpFill').style.width=(done/7*100)+'%';
   $('#levels').innerHTML=LEVELS.map(l=>{const tag=l.id===7?'綜合題':(l.type==='mission'?'任務：調整圖形':'觀察後回答')+'｜'+(l.kind==='xt'?'x-t 圖':'v-t 圖');
-    const desc=l.id===7?(S.teacherCh?'老師出的題目':'隨機題目（老師還沒出題）'):l.desc;
+    const desc=l.desc;
     return `<button class="lv ${S.prog.done[l.id]?'done':''}" data-l="${l.id}"><img class="lvimg" src="${IMG['l'+l.id]}" alt=""><span class="no">Level ${l.id}</span><b>${l.name}</b><span>${desc}</span><span class="tag">${tag}</span><span class="st">${S.prog.done[l.id]?'已完成':'挑戰'}</span></button>`;}).join('');
   $('#levels').querySelectorAll('.lv').forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));
   $('#badges').innerHTML=BADGES.map(([n,d],i)=>`<div class="badge ${S.prog.badges[n]?'got':''}"><img class="bimg" src="${IMG['b'+(i+1)]}" alt=""><div><b>${n}</b><span>${d}</span></div></div>`).join('');
@@ -1252,15 +1199,12 @@ function renderMiscCard(el){
   el.innerHTML=h;
   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i; if(m.picked===m.a) return; m.picked=i; m.tries++;
     if(i===m.a){m.fb=`<div class="fb good">${m.good}</div>`;S.miscSolved[m.key]=true;playSeg(m);}
-    else {m.fb=`<div class="fb hint">${m.wrong[i]||'再觀察一次。'}</div>`; if(m.tries===1){S.miscLog[m.tag]=(S.miscLog[m.tag]||0)+1;LS.set('sd_misc',S.miscLog);renderMlog();}}
+    else {m.fb=`<div class="fb hint">${m.wrong[i]||'再觀察一次。'}</div>`; if(m.tries===1){S.miscLog[m.tag]=(S.miscLog[m.tag]||0)+1;LS.set('sd_misc',S.miscLog);}}
     renderMiscCard(el);});
   if($('#mqPlay')) $('#mqPlay').onclick=()=>playSeg(m);
   $('#mqX').onclick=()=>{S.mq=null;renderInteract();};
 }
 function playSeg(m){const L=lab().lines[m.line]; if(!L) return; const a=L.pts[m.seg],b=L.pts[m.seg+1]; if(!a||!b) return; S.sel={line:m.line,type:'seg',i:m.seg}; S.t=a.t; S.playEnd=b.t; S.playing=true; edited();}
-function renderMlog(){const el=$('#mlog'); if(!el) return; const e=Object.entries(S.miscLog).sort((a,b)=>b[1]-a[1]);
-  el.innerHTML=e.length?e.map(([k,v])=>`<div><span>${esc(k)}</span><b class="num">${v} 次</b></div>`).join(''):'<div class="muted"><span>目前沒有紀錄</span></div>';}
-$('#bMlogClear').onclick=()=>{S.miscLog={};LS.set('sd_misc',{});renderMlog();};
 
 /* ================= MOTION DESCRIPTIONS ================= */
 function motionTokens(kind,pts){
@@ -1299,103 +1243,12 @@ function go(p,keepLevel){
   document.querySelectorAll('nav.tabs button').forEach(b=>{const g=b.dataset.go;b.classList.toggle('on',(p==='lab'&&g===S.kind)||g===p);});
   if(p==='lab'){
     $('#labTitle').innerHTML=S.kind==='xt'?`<span class="chip" style="background:var(--pos)">x-t</span>位置—時間圖實驗室`:`<span class="chip" style="background:var(--vel)">v-t</span>速度—時間圖實驗室`;
-    renderTools(); renderModeSeg(); renderCoach(); renderInteract(); if(!S.level) $('#mission').hidden=true; S.infoKey=''; edited(); syncDrawer();
+    renderTools(); renderModeSeg(); renderCoach(); renderInteract(); if(!S.level) $('#mission').hidden=true; S.infoKey=''; edited();
   }
   if(p==='challenge') renderChallenge();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-
-/* ================= TEACHER DRAWER ================= */
-const TG=[['values','顯示數值'],['formula','顯示公式'],['car','顯示車子'],['area','顯示面積'],['dots','每秒打點'],['triangle','斜率三角形']];
-function openDrawer(v){$('#drawer').classList.toggle('open',v);$('#scrim').hidden=!v;if(v){if(S.page!=='lab')go('xt');syncDrawer();}}
-$('#bTeach').onclick=()=>openDrawer(true); $('#bCloseD').onclick=()=>openDrawer(false); $('#scrim').onclick=()=>openDrawer(false);
-function syncDrawer(){
-  const Lb=lab();
-  $('#dKind').textContent=S.kind==='xt'?'x-t 圖實驗室':'v-t 圖實驗室';
-  $('#tgls').innerHTML=TG.map(([k,n])=>`<label><input type="checkbox" data-k="${k}" ${S.show[k]?'checked':''}>${n}</label>`).join('')+`<label><input type="checkbox" id="cLock" ${S.locked?'checked':''}>鎖定圖形</label><label><input type="checkbox" id="cProj" ${S.proj?'checked':''}>投影模式</label>`;
-  $('#tgls').querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{S.show[c.dataset.k]=c.checked;edited();});
-  $('#tgls').insertAdjacentHTML('beforeend',`<label><input type="checkbox" id="cMisc" ${S.miscOn?'checked':''}>即時小問題</label>`);
-  $('#cMisc').onchange=e=>{S.miscOn=e.target.checked;};
-  renderMlog();
-  $('#cLock').onchange=e=>{S.locked=e.target.checked;updateToolState();edited();};
-  $('#cProj').onchange=e=>setProj(e.target.checked);
-  $('#rT').value=Lb.tMax;$('#rY0').value=Lb.yMin;$('#rY1').value=Lb.yMax;
-  $('#rYminL').textContent=S.kind==='xt'?'位置最小 (m)':'速度最小 (m/s)';$('#rYmaxL').textContent=S.kind==='xt'?'位置最大 (m)':'速度最大 (m/s)';
-  $('#nSeg').value=Lb.lines[0].pts.length-1;
-  syncPtab();
-}
-function syncPtab(){
-  if(!$('#drawer').classList.contains('open')) return;
-  const p=lab().lines[0].pts, u=S.kind==='xt'?'x (m)':'v (m/s)';
-  $('#ptab').innerHTML=`<tr><th>節點</th><th>t (s)</th><th>${u}</th></tr>`+p.map((q,i)=>`<tr><td class="num">${String.fromCharCode(65+i)}</td><td><input type="number" step="0.5" data-i="${i}" data-f="t" value="${q.t}" ${i===0?'disabled':''} aria-label="節點 ${String.fromCharCode(65+i)} 時間"></td><td><input type="number" step="0.5" data-i="${i}" data-f="y" value="${q.y}" aria-label="節點 ${String.fromCharCode(65+i)} 數值"></td></tr>`).join('');
-  $('#ptab').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{
-    if(graphLocked()&&!S.locked){toast('挑戰或預測進行中，不能改圖');syncPtab();return;}
-    const Lb=lab(),p=Lb.lines[0].pts,i=+inp.dataset.i,v=parseFloat(inp.value),gap=S.kind==='xt'?.5:0; if(isNaN(v)){syncPtab();return;}
-    if(inp.dataset.f==='t'){const lo=p[i-1].t+gap,hi=i<p.length-1?p[i+1].t-gap:60;p[i].t=clamp(v,lo,hi);if(p[i].t>Lb.tMax)Lb.tMax=Math.ceil(p[i].t)+1;}
-    else {if(v<Lb.yMin)Lb.yMin=Math.floor(v)-2;if(v>Lb.yMax)Lb.yMax=Math.ceil(v)+2;p[i].y=v;}
-    S.t=Math.min(S.t,Tend());edited();syncDrawer();});
-}
-$('#bRange').onclick=()=>{const Lb=lab();const tM=clamp(+$('#rT').value||10,2,60),y0=+$('#rY0').value,y1=+$('#rY1').value;
-  if(!(y1>y0)){toast('最大值要大於最小值');return;}
-  if(!(y0<=0&&y1>=0)){toast('範圍需包含 0');return;}
-  Lb.tMax=tM;Lb.yMin=y0;Lb.yMax=y1;
-  Lb.lines.forEach(L=>{L.pts.forEach(q=>{q.y=clamp(q.y,y0,y1);});L.pts=L.pts.filter(q=>q.t<=tM);if(L.pts.length<2)L.pts.push({t:tM,y:L.pts[0].y});});
-  S.t=Math.min(S.t,Tend());edited();syncDrawer();};
-function zoom(f){const Lb=lab();const c=(Lb.yMin+Lb.yMax)/2,h=(Lb.yMax-Lb.yMin)/2*f;let lo=Math.min(0,Math.floor(c-h)),hi=Math.max(0,Math.ceil(c+h));
-  Lb.lines.forEach(L=>L.pts.forEach(q=>{lo=Math.min(lo,Math.floor(q.y));hi=Math.max(hi,Math.ceil(q.y));}));
-  if(hi-lo<4)return;Lb.yMin=lo;Lb.yMax=hi;edited();syncDrawer();}
-$('#bZin').onclick=()=>zoom(.7); $('#bZout').onclick=()=>zoom(1.4);
-$('#bNSeg').onclick=()=>{exitSpecial();const n=clamp(parseInt($('#nSeg').value)||1,1,8);const Lb=lab(),old=Lb.lines[0].pts,T=Math.max(lastT(old),n);
-  const np=[];for(let k=0;k<=n;k++){const t=snapTo(T*k/n,.5);np.push({t,y:snapTo(valAt(S.kind,old,Math.min(t,lastT(old))),.5)});}
-  for(let k=1;k<np.length;k++) if(np[k].t<np[k-1].t+.5) np[k].t=np[k-1].t+1;
-  Lb.lines=[{...Lb.lines[0],pts:np}];fitRange();S.sel=null;resetT();renderTools();syncDrawer();};
-$('#bRand').onclick=()=>{exitSpecial();lab().lines=mkLines(S.kind,[randomPts(S.kind)]);fitRange();S.sel=null;resetT();renderTools();syncDrawer();genQs();};
-function genQs(){const qs=autoQs(S.kind,lab().lines[0].pts);
-  $('#qlist').innerHTML=qs.map((q,i)=>`<div class="qitem"><b>Q${i+1}.</b> ${q.q} <button class="btn sm" data-r="${i}" style="min-height:28px;padding:2px 8px;margin-left:4px">揭曉</button><span class="ans" hidden>${fmt(q.a)} ${q.unit}</span></div>`).join('');
-  $('#qlist').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{b.nextElementSibling.hidden=false;b.remove();});}
-$('#bAuto').onclick=genQs;
-$('#bSaveCh').onclick=()=>{const p=lab().lines[0].pts;S.teacherCh={kind:S.kind,pts:p.map(q=>[q.t,q.y])};LS.set('sd_teacher',S.teacherCh);toast('已存成第 7 關：學生挑戰題');};
-function setProj(v){S.proj=v;document.body.classList.toggle('proj',v);$('#bProj').classList.toggle('on',v);if(v&&S.page!=='lab')go('xt');S.infoKey='';edited();syncDrawer();}
-$('#bProj').onclick=()=>setProj(!S.proj); $('#bProj2').onclick=()=>{setProj(true);openDrawer(false);};
-
-/* ================= GUIDED SCRIPT ================= */
-const GUIDE=[
-  {t:'先不要看公式，看看車子。',a:()=>{go('xt');lab().lines=mkLines('xt',[[[0,0],[2,4],[4,4],[6,10]]]);fitRange();S.show.formula=false;S.show.values=false;S.sel=null;S.t=0;S.playing=true;}},
-  {t:'這條線變陡了，車子發生什麼變化？',a:()=>{go('xt');lab().lines=mkLines('xt',[[[0,0],[2,10],[4,10],[6,20]]]);fitRange();S.show.formula=false;S.sel={line:0,type:'seg',i:0};S.t=0;S.playing=true;},ask:'可以先請學生預測，再現場拖曳節點驗證。'},
-  {t:'所以 x-t 圖的斜率和什麼有關？',a:()=>{go('xt');S.show.formula=true;S.show.values=true;S.sel={line:0,type:'seg',i:0};S.t=0;},reveal:'x-t 圖的斜率 → 速度'},
-  {t:'換成 v-t 圖。',a:()=>{go('vt');lab().lines=mkLines('vt',[[[0,4],[3,4]]]);fitRange();S.show.area=false;S.t=0;S.playing=true;}},
-  {t:'現在不要看車速，看看圖下面的面積。',a:()=>{go('vt');lab().lines=mkLines('vt',[[[0,4],[3,4]]]);fitRange();S.show.area=true;S.t=0;S.playing=true;}},
-  {t:'面積增加時，車子走過的距離如何變化？',a:()=>{go('vt');lab().lines=mkLines('vt',[[[0,4],[6,4]]]);fitRange();S.show.area=true;S.t=0;S.playing=true;},reveal:'v-t 圖下的面積 → 位移'}
-];
-function runGuide(k){
-  openDrawer(false); exitSpecial(); S.guide={k,rev:false}; GUIDE[k].a(); S.infoKey=''; edited(); renderCoach(); renderGuide(); syncDrawer();
-}
-function renderGuide(){
-  const bar=$('#guideBar'); document.body.classList.toggle('guiding',!!S.guide);
-  if(!S.guide){bar.hidden=true;return;}
-  const k=S.guide.k,g=GUIDE[k];
-  bar.hidden=false;
-  bar.innerHTML=`<span class="gs">Step ${k+1} / ${GUIDE.length}</span><div class="gt">${g.t}${g.ask?`<div style="font-size:14px;font-weight:500;opacity:.8">${g.ask}</div>`:''}${g.reveal&&S.guide.rev?`<div class="reveal">${g.reveal}</div>`:''}</div>
-    ${g.reveal&&!S.guide.rev?'<button class="btn" id="gRev">揭曉</button>':''}<button class="btn" id="gAgain">再播一次</button><button class="btn" id="gPrev" ${k===0?'disabled':''}>上一步</button>
-    ${k<GUIDE.length-1?'<button class="btn go" id="gNext">下一步</button>':'<button class="btn go" id="gEnd">完成總結</button>'}<button class="btn" id="gX" >結束引導</button>`;
-  if($('#gRev')) $('#gRev').onclick=()=>{S.guide.rev=true;renderGuide();};
-  $('#gAgain').onclick=()=>{S.t=0;S.playEnd=null;S.playing=true;edited();};
-  $('#gPrev').onclick=()=>runGuide(k-1);
-  if($('#gNext')) $('#gNext').onclick=()=>runGuide(k+1);
-  if($('#gEnd')) $('#gEnd').onclick=()=>{S.guide=null;renderGuide();renderCoach();showSummary();};
-  $('#gX').onclick=()=>{S.guide=null;Object.assign(S.show,{values:true,formula:true,area:true});renderGuide();renderCoach();edited();syncDrawer();};
-}
-$('#bGuide').onclick=()=>runGuide(0);
-function showSummary(){
-  Object.assign(S.show,{values:true,formula:true,area:true});edited();syncDrawer();
-  $('#modalRoot').innerHTML=`<div class="modal" id="mSum" role="dialog" aria-modal="true"><div class="box" style="max-width:640px;text-align:center"><h2 style="font-size:28px">我們自己發現的兩件事</h2>
-    <div class="law" style="background:var(--pos);font-size:24px;margin-top:16px">x-t 圖的斜率 → 速度</div>
-    <div class="law" style="background:var(--area);font-size:24px;margin-top:10px">v-t 圖下的面積 → 位移</div>
-    <p class="muted">斜率越大，車子越快；面積越大，車子走得越遠。時間軸下方的面積，代表往反方向的位移。</p>
-    <button class="btn go" id="mClose" style="margin-top:8px">回到實驗室</button></div></div>`;
-  $('#mClose').onclick=()=>{$('#modalRoot').innerHTML='';};
-}
 
 /* ================= QUICK LOOK ================= */
 let QL=null;

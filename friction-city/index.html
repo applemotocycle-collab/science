@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>摩擦力城市：數據鑑識官</title>
-<meta name="claude:search" content="國中理化摩擦力單元評量遊戲《摩擦力城市：數據鑑識官》。學生走訪城市地圖上六個研究站，閱讀實驗數據表、F–f 圖、時間圖與速度圖，並動手操作推力，回答 20 題素養導向題目，結束時看到各概念的掌握程度。教師可在同一台裝置查看全班成績並複製。">
+<meta name="claude:search" content="國中理化摩擦力單元評量遊戲《摩擦力城市：數據鑑識官》。學生走訪城市地圖上六個研究站，閱讀實驗數據表、F–f 圖、時間圖與速度圖，並動手操作推力，回答 20 題素養導向題目，結束時看到各概念的掌握程度。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ main{max-width:1240px;margin:0 auto;padding:18px}
 <header class="hdr">
   <h1>摩擦力城市：數據鑑識官</h1>
   <div class="prog" id="hdrProg" hidden><span id="progTxt">0 / 18</span><span class="bar"><i id="progBar"></i></span><span id="whoTxt"></span></div>
-  <nav><button id="sndBtn" aria-pressed="true" title="音效">音效</button><button id="mapBtn" hidden>地圖</button><button id="teacherBtn">教師</button></nav>
+  <nav><button id="sndBtn" aria-pressed="true" title="音效">音效</button><button id="mapBtn" hidden>地圖</button></nav>
 </header>
 
 <main>
@@ -283,7 +283,6 @@ table.data td.hl,table.data tr.hl td{background:#FFE9A8;transition:background .2
 <p class="sig">其哲老師設計</p>
 </main>
 
-<!-- ===== 教師紀錄 ===== -->
 <style>
 .ov{position:fixed;inset:0;z-index:10000;background:rgba(27,36,64,.55);display:grid;place-items:center;padding:16px}
 .ovc{background:#fff;border-radius:20px;width:min(980px,100%);max-height:92vh;overflow:auto;padding:20px}
@@ -303,12 +302,6 @@ table.data td.hl,table.data tr.hl td{background:#FFE9A8;transition:background .2
 @keyframes fade{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.96)}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B2440;color:#fff;padding:10px 18px;border-radius:12px;z-index:10001;font-weight:700;max-width:90vw}
 </style>
-<div class="ov" id="ovT" hidden><div class="ovc" role="dialog" aria-label="教師紀錄">
-  <h2>教師紀錄（這台裝置）</h2>
-  <p class="note">每位學生完成後會自動存一筆。複製後可貼到 Excel 或 Google 試算表。</p>
-  <div class="tbl" id="tTbl"></div>
-  <div class="actions"><button class="btn" id="tClear">清除全部紀錄</button><button class="btn blue" id="tCopy">複製成績（含各題對錯）</button><button class="btn pri" id="tClose">關閉</button></div>
-</div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1358,27 +1351,6 @@ function showReport(){
   SFX.play('good',.5); SFX.play('good',.35,1.25,.12); SFX.play('good',.3,1.5,.24);
 }
 
-/* ================= 教師紀錄 ================= */
-function askConfirm(title,body,okLabel){ return new Promise(res=>{ const d=document.createElement('div'); d.className='ov'; d.style.zIndex=10002;
-  d.innerHTML=`<div class="ovc" role="alertdialog" style="max-width:400px"><h2 style="font-size:19px"></h2><p class="note" style="font-size:15px"></p><div class="actions"><button class="btn" data-a="0">取消</button><button class="btn" data-a="1" style="background:#C92A38;color:#fff"></button></div></div>`;
-  d.querySelector('h2').textContent=title; d.querySelector('p').textContent=body; d.querySelector('[data-a="1"]').textContent=okLabel;
-  const end=v=>{ d.remove(); res(v); }; d.querySelectorAll('button').forEach(b=>b.onclick=()=>end(b.dataset.a==='1')); d.onclick=e=>{ if(e.target===d) end(false); };
-  d.onkeydown=e=>{ if(e.key==='Escape') end(false); }; document.body.appendChild(d); d.querySelector('[data-a="0"]').focus(); }); }
-function teacher(){
-  const recs=DB.recs.slice().sort((a,b)=>(a.cls+a.name).localeCompare(b.cls+b.name,'zh-Hant'));
-  const tagOf=buildItems(rng(1)).map(q=>q.tag), N=tagOf.length;
-  const row=r=>{ const tot=Object.values(r.ans).filter(a=>a.ok).length; const per=Object.keys(TAGS).map(k=>{ const ids=tagOf.map((t,i)=>t===k?'q'+(i+1):null).filter(Boolean); return `${ids.filter(id=>r.ans[id]&&r.ans[id].ok).length}/${ids.length}`; });
-    return {cls:r.cls,name:r.name,done:Object.keys(r.ans).length,tot,per,mins:r.end?Math.max(1,Math.round((r.end-r.start)/60000)):'',date:new Date(r.start).toLocaleDateString('zh-TW'),qs:Array.from({length:N},(_,i)=>{ const a=r.ans['q'+(i+1)]; return a?(a.ok?1:0):''; })}; };
-  const rows=recs.map(row);
-  $('#tTbl').innerHTML=rows.length?`<table><thead><tr><th>班級座號</th><th>姓名</th><th>進度</th><th>分數</th><th>答對</th>${Object.values(TAGS).map(t=>`<th>${t}</th>`).join('')}<th>用時(分)</th><th>日期</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${r.done}/${N}</td><td><b>${score100(r.tot,N)}</b></td><td>${r.tot}/${N}</td>${r.per.map(p=>`<td>${p}</td>`).join('')}<td>${r.mins}</td><td>${r.date}</td></tr>`).join('')}</tbody></table>`:'<p>這台裝置還沒有紀錄。</p>';
-  $('#tCopy').onclick=()=>{ const head=['班級座號','姓名','進度','分數','答對題數',...Object.values(TAGS),'用時(分)','日期',...Array.from({length:N},(_,i)=>'第'+(i+1)+'題')];
-    const tsv=[head,...rows.map(r=>[r.cls,r.name,r.done+'/'+N,score100(r.tot,N),r.tot,...r.per.map(p=>"'"+p),r.mins,r.date,...r.qs])].map(a=>a.join('\t')).join('\n');
-    const ok=()=>toast('已複製，可直接貼到 Excel 或 Google 試算表'); if(navigator.clipboard) navigator.clipboard.writeText(tsv).then(ok,()=>manual(tsv)); else manual(tsv); };
-  $('#tClear').onclick=async()=>{ if(!await askConfirm('清除這台裝置的全部紀錄？','所有學生的作答紀錄都會刪除，無法復原。建議先按「複製成績」備份。','全部清除')) return; DB.recs=[]; REC=null; save(); teacher(); scr('scrTitle'); updHdr(); };
-  $('#ovT').hidden=false; $('#tClose').focus();
-}
-function manual(txt){ let ta=$('#ovT textarea'); if(!ta){ ta=document.createElement('textarea'); ta.readOnly=true; ta.style.cssText='width:100%;height:140px;margin-top:10px;font:12px monospace'; $('#ovT .ovc').appendChild(ta); } ta.value=txt; ta.focus(); ta.select(); toast('無法自動複製，請手動複製下方文字'); }
-
 /* ================= 事件 ================= */
 $('#titleMap').src=IMG.title_key; $('#titleHero').src=IMG.think; $('#banner').addEventListener('click',eggSpace); $('#cityImg').src=IMG.map; $('#mapHero').src=IMG.tablet;
 $('#startBtn').onclick=start;
@@ -1392,9 +1364,6 @@ $('#repMap').onclick=()=>showMap();
 $('#repNew').onclick=()=>{ REC=null; ITEMS=[]; $('#inName').value=''; $('#inCls').value=''; chk(); updHdr(); scr('scrTitle'); };
 $('#sndBtn').setAttribute('aria-pressed',SFX.on?'true':'false');
 $('#sndBtn').onclick=()=>{ const v=SFX.toggle(); $('#sndBtn').setAttribute('aria-pressed',v?'true':'false'); if(v) SFX.play('click',.35); };
-$('#teacherBtn').onclick=teacher; $('#tClose').onclick=()=>$('#ovT').hidden=true;
-$('#ovT').addEventListener('click',e=>{ if(e.target.id==='ovT') $('#ovT').hidden=true; });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#ovT').hidden) $('#ovT').hidden=true; });
 window.addEventListener('error',e=>{ if(!e.error) return; toast('發生錯誤，請重新整理頁面；作答紀錄已保存。'); });
 }
 </script>
